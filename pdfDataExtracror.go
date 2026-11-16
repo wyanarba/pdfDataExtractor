@@ -89,7 +89,7 @@ func processPdf(fileData *FileData) error {
 	{
 		f, r, err := pdf.Open(path.Join(Settings.BasePdfPath, fileData.PdfFileName))
 		if err != nil {
-			panic(err)
+			return err
 		}
 		defer f.Close()
 
@@ -384,6 +384,13 @@ func trackPageChanges(newPage *PageData, newHash string) {
 		}
 	}
 
+	// Если размерность таблиц не одинаковая
+	if (oldPage.CountCols != newPage.CountCols) || (oldPage.CountRows != newPage.CountRows) {
+		newPage.ChangesInfo = NewPageDimensionsTable
+		newPage.doFindChanges = false
+		return
+	}
+
 	newPage.OldPdfFileHash = oldHash
 
 	// Тот же самый файл что и раньше
@@ -441,13 +448,6 @@ func trackPageChanges(newPage *PageData, newHash string) {
 			colCount = min(newPage.CountCols, oldPage.CountCols)
 			rowCount = min(newPage.CountRows, oldPage.CountRows)
 		)
-
-		// Если размерность таблиц не одинаковая
-		if (oldPage.CountCols != newPage.CountCols) || (oldPage.CountRows != newPage.CountRows) {
-			newPage.ChangesInfo = NewPageDimensionsTable
-			newPage.doFindChanges = false
-			return
-		}
 
 		for colIdx := range colCount {
 			for rowIdx := range rowCount {

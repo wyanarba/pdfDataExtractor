@@ -1,6 +1,7 @@
 package pdfDataExtractor
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -140,6 +141,29 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 					if err != nil {
 						Settings.Logger.Error("Ошибка парсинга:", err)
 						return
+					}
+
+					// Важная проверка на соответствие числа и дня недели в тексте
+					{
+						var (
+							textWDay     = getWDayFromString(pageInfo.Date)
+							internalWDay = (int(d.Weekday()) + 6) % 7
+						)
+
+						if textWDay == -1 {
+							Settings.Logger.Error("Не удалось получить номер дня из текстовой записи")
+						} else if textWDay != internalWDay {
+							// Не соответствие даты и записи
+
+							oldDate := d
+							offset := getOptimalDateOffset(internalWDay, textWDay)
+							d = d.AddDate(0, 0, offset)
+
+							Settings.Logger.Warn(fmt.Sprintf(
+								"Дата была изменена с %d на %d для соответствия дню недели %s",
+								oldDate.Day(), d.Day(), wDays[textWDay],
+							))
+						}
 					}
 
 					y, w := d.ISOWeek()
