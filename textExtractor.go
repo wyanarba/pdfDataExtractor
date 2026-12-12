@@ -169,6 +169,7 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 					y, w := d.ISOWeek()
 					pageInfo.DateWeekNumber = y*100 + w
 					pageInfo.DateDayNumber = pageInfo.DateWeekNumber*10 + (int(d.Weekday())+6)%7
+					pageInfo.date = d
 				}
 			}
 

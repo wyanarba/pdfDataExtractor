@@ -52,6 +52,7 @@ func CreateTeachersImages(pageInfo *PageData, saveFolderPath string) {
 			// Форматирование
 			name = strings.ReplaceAll(name, " ", "")
 			name = strings.ReplaceAll(name, ".", "")
+			name = strings.ReplaceAll(name, ",", "")
 			name = strings.ReplaceAll(name, "\n", "")
 
 			// Сохранение

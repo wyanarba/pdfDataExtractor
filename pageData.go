@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"image/draw"
 	"strconv"
+	"time"
 
 	"github.com/wyanarba/pdfDataExtractor/imageUtils"
 	im "github.com/wyanarba/pdfDataExtractor/imageUtils"
@@ -23,11 +24,12 @@ type PageData struct {
 	IsChangeEarlier bool // Являлась ли страница измененной в прошлой версии расписания
 
 	// Дата
-	Date           string  // Дата "13.06.2026г. (суббота)"
-	DateShort      string  // Короткая дата "13.06.2026"
-	DateFontSize   float64 // Размер шрифта надписи с датой, в пунктах
-	DateDayNumber  int     // Особый формат даты (уникальный номер дня: time.Time.Unix() / 86400)
-	DateWeekNumber int     // Особый формат даты (уникальный номер недели: y, w := time.Time.ISOWeek(); y*100 + w)
+	Date           string    // Дата "13.06.2026г. (суббота)"
+	DateShort      string    // Короткая дата "13.06.2026"
+	DateFontSize   float64   // Размер шрифта надписи с датой, в пунктах
+	DateDayNumber  int       // Особый формат даты (уникальный номер дня: time.Time.Unix() / 86400)
+	DateWeekNumber int       // Особый формат даты (уникальный номер недели: y, w := time.Time.ISOWeek(); y*100 + w)
+	date           time.Time // Внутреняя дата
 
 	// Размеры изображений
 	boundsBeforeCut image.Rectangle // До обрезки

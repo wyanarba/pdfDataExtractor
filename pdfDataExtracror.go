@@ -140,6 +140,11 @@ func processPdf(fileData *FileData) error {
 	})
 	fileData.PagesCount = len(fileData.PagesInfo)
 
+	// Sync дат (но внешне они будут как старые)
+	{
+		resolveDates(fileData)
+	}
+
 	// TEMP таймер
 	Settings.Logger.Info("Обработано за", time.Since(start))
 
