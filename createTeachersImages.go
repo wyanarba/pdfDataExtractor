@@ -25,7 +25,7 @@ var (
 	timesBoldFont []byte
 )
 
-func CreateTeachersImages(pageInfo *PageData, saveFolderPath string) {
+func CreateTeachersImages(pageInfo *PageData, saveFolderPath string, pool chan struct{}) {
 	// Загрузка изображения
 	var (
 		img   *image.RGBA = pageInfo.tempData.img
@@ -306,8 +306,7 @@ func CreateTeachersImages(pageInfo *PageData, saveFolderPath string) {
 	var (
 		foundTeachers = make(map[string]struct{})
 
-		wg   = sync.WaitGroup{}
-		pool = make(chan struct{}, Settings.MaxWorkers)
+		wg = sync.WaitGroup{}
 	)
 
 	// Параллельная обработка

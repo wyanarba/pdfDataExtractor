@@ -125,6 +125,10 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 				}
 			}
 
+			if !isFound {
+				pageInfo.OtherText.AllText += imgTb.Text + "\n"
+			}
+
 			// Проверка, не дата ли эта строка
 			dateStr := re.FindString(imgTb.Text)
 			if dateStr != "" {
@@ -215,4 +219,5 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 		fileutils.SaveImg(img, tempImgPath)
 	}
 
+	fmt.Printf("'%s'\n\n", pageInfo.OtherText)
 }

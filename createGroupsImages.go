@@ -11,7 +11,7 @@ import (
 	im "github.com/wyanarba/pdfDataExtractor/imageUtils"
 )
 
-func CreateGroupsImages(pageInfo *PageData, saveFolderPath string) {
+func CreateGroupsImages(pageInfo *PageData, saveFolderPath string, pool chan struct{}) {
 	var (
 		img           *image.RGBA = pageInfo.tempData.img
 		imgCh                     = pageInfo.tempData.imgCh
@@ -41,7 +41,7 @@ func CreateGroupsImages(pageInfo *PageData, saveFolderPath string) {
 	// Ширина первой внешней рамки таблицы
 	var fBorder = pageInfo.Cells[0][0].Border[0]
 
-	// Функция для создания самих изображений
+	// func makeImages создаёт сами изображения.
 	var makeImages = func(groupName string) {
 		groupName = strings.ReplaceAll(groupName, "\n", "")
 		groupName = strings.ReplaceAll(groupName, " ", "")
@@ -136,8 +136,7 @@ func CreateGroupsImages(pageInfo *PageData, saveFolderPath string) {
 	var (
 		foundGroups = make(map[string]struct{})
 
-		wg   = sync.WaitGroup{}
-		pool = make(chan struct{}, Settings.MaxWorkers)
+		wg = sync.WaitGroup{}
 	)
 
 	for groupName := range groups {

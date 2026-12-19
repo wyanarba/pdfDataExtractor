@@ -11,4 +11,6 @@ type FileData struct {
 	// Информация о страницах файла
 	PagesCount int
 	PagesInfo  []PageData
+
+	imageMakersPool chan struct{}
 }

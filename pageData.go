@@ -29,7 +29,7 @@ type PageData struct {
 	DateFontSize   float64   // Размер шрифта надписи с датой, в пунктах
 	DateDayNumber  int       // Особый формат даты (уникальный номер дня: time.Time.Unix() / 86400)
 	DateWeekNumber int       // Особый формат даты (уникальный номер недели: y, w := time.Time.ISOWeek(); y*100 + w)
-	date           time.Time // Внутреняя дата
+	date           time.Time // Внутренняя дата
 
 	// Размеры изображений
 	boundsBeforeCut image.Rectangle // До обрезки
@@ -40,6 +40,7 @@ type PageData struct {
 	Cells            [][]*CellData
 	dividedPartCells []*CellData
 	mergedCell       []*CellData
+	OtherText        CellData // Текст вне таблицы
 
 	// Размерность таблицы с расписанием
 	CountCols, CountRows int
