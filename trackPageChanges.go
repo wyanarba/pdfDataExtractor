@@ -20,11 +20,11 @@ func trackPageChanges(newPage *PageData, newHash string) {
 	// Получение старой версии страницы
 	{
 		// Нет функции для загрузки предыдущей версии страницы
-		if Settings.LoadFileInfoFunc == nil {
+		if s.LoadFileInfoFunc == nil {
 			return
 		}
 
-		dInfo, err := Settings.LoadFileInfoFunc(newPage.DateDayNumber, newPage.BuildingIndex)
+		dInfo, err := s.LoadFileInfoFunc(newPage.DateDayNumber, newPage.BuildingIndex)
 
 		// Страница не найдена
 		if err != nil || dInfo.Day != newPage.DateDayNumber {
@@ -35,7 +35,7 @@ func trackPageChanges(newPage *PageData, newHash string) {
 		var oldFileInfo = &FileData{}
 		{
 			// 1. Открываем файл для чтения
-			file, err := os.Open(path.Join(Settings.BaseStoragePath, dInfo.Hash, "file.json"))
+			file, err := os.Open(path.Join(s.BaseStoragePath, dInfo.Hash, "file.json"))
 			if err != nil {
 				log.Fatalf("Ошибка при открытии файла: %v", err)
 			}

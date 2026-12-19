@@ -28,8 +28,6 @@ const (
 )
 
 func ProcessPdf(pdfFilePath string, buildingIndex int) (*FileData, error) {
-	Settings.Logger.Info("a,aaa")
-
 	var fileData = FileData{
 		PdfFileName:   pdfFilePath,
 		buildingIndex: buildingIndex,
@@ -51,7 +49,7 @@ func ProcessPdf(pdfFilePath string, buildingIndex int) (*FileData, error) {
 		}
 
 		file, err := os.OpenFile(
-			path.Join(Settings.BasePdfPath, strconv.Itoa(buildingIndex)+"_Data.json"),
+			path.Join(s.BasePdfPath, strconv.Itoa(buildingIndex)+"_Data.json"),
 			os.O_CREATE|os.O_WRONLY|os.O_TRUNC,
 			0777,
 		)
@@ -77,7 +75,7 @@ func makeBaseImageFromPdf(pdfFilePath, PathToBasicImg string, pageNumber, DPI in
 		PathToBasicImg, // Путь для сохранения
 	).Run()
 	if err != nil {
-		Settings.Logger.Error("Ошибка при создании изображения: ", err)
+		s.Logger.Error("Ошибка при создании изображения: ", err, pdfFilePath)
 		return
 	}
 }
@@ -87,7 +85,7 @@ func processPdf(fileData *FileData) error {
 
 	// Получение количества страниц в файле
 	{
-		f, r, err := pdf.Open(path.Join(Settings.BasePdfPath, fileData.PdfFileName))
+		f, r, err := pdf.Open(path.Join(s.BasePdfPath, fileData.PdfFileName))
 		if err != nil {
 			return err
 		}
@@ -104,7 +102,7 @@ func processPdf(fileData *FileData) error {
 			data []byte
 			err  error
 		)
-		if data, err = os.ReadFile(path.Join(Settings.BasePdfPath, fileData.PdfFileName)); err != nil {
+		if data, err = os.ReadFile(path.Join(s.BasePdfPath, fileData.PdfFileName)); err != nil {
 			return errors.Join(errors.New("Не удалось прочитать файл, для получения хэша"), err)
 		} else {
 			hash := sha256.Sum256(data)
@@ -116,7 +114,7 @@ func processPdf(fileData *FileData) error {
 
 	// Обработка каждой страницы
 	var (
-		pool = make(chan struct{}, Settings.MaxWorkers)
+		pool = make(chan struct{}, s.MaxWorkers)
 		wg   = sync.WaitGroup{}
 	)
 	for pageNumber := range fileData.PagesCount {
@@ -124,8 +122,7 @@ func processPdf(fileData *FileData) error {
 		go func() {
 			pool <- struct{}{}
 
-			Settings.Logger.Info("Запущен ", pageNumber+1)
-			processPdfPage(fileData, pageNumber, Settings.BaseImagesPath)
+			processPdfPage(fileData, pageNumber, s.BaseImagesPath)
 
 			<-pool
 			wg.Done()
@@ -146,7 +143,7 @@ func processPdf(fileData *FileData) error {
 	}
 
 	// TEMP таймер
-	Settings.Logger.Info("Обработано за", time.Since(start))
+	s.Logger.Info("Обработано за", time.Since(start))
 
 	return nil
 }
@@ -156,7 +153,7 @@ func processPdfPage(fileData *FileData, pageNumber int, imagesBaseFolder string)
 	fileData.PagesInfo[pageNumber] = PageData{
 		BuildingIndex: fileData.buildingIndex,
 		PdfPageNumber: pageNumber,
-		DPI:           302,
+		DPI:           100,
 
 		doFindChanges:   true,
 		ChangedGroups:   make(map[string]struct{}),
@@ -214,12 +211,12 @@ func processPdfPage(fileData *FileData, pageNumber int, imagesBaseFolder string)
 		for !imgIsDone {
 			//Pdf page -> .png
 			makeBaseImageFromPdf(
-				path.Join(Settings.BasePdfPath, fileData.PdfFileName),
+				path.Join(s.BasePdfPath, fileData.PdfFileName),
 				PathToBasicImg,
 				pageNumber,
 				pageInfo.DPI,
 			)
-			Settings.Logger.Info("Страница запечена, DPI:", pageInfo.DPI)
+			s.Logger.Infof("Страница %d запечена, DPI: %d\n", pageInfo.PdfPageNumber, pageInfo.DPI)
 
 			// Чтение получившейся картинки
 			pageInfo.tempData.img = fileutils.ReadImg(PathToBasicImg)
@@ -266,12 +263,12 @@ func processPdfPage(fileData *FileData, pageNumber int, imagesBaseFolder string)
 		// Извлекаем текст из страницы .pdf и распределяем его по ячейкам
 		ExtractText(
 			pageInfo,
-			path.Join(Settings.BasePdfPath, fileData.PdfFileName),
+			path.Join(s.BasePdfPath, fileData.PdfFileName),
 			pageNumber,
 			path.Join(specialImagesFolder, "temp.png"),
 		)
 
-		fmt.Println(pageInfo.PdfPageNumber, pageInfo.DateFontSize)
+		s.Logger.Info(pageInfo.PdfPageNumber, pageInfo.DateFontSize)
 		// Подготавливаем картинки с подписями над маленькими версиями расписания
 		pageInfo.tempData.init(
 			pageInfo.BuildingIndex,

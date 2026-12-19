@@ -1,7 +1,9 @@
 package pdfDataExtractor
 
 import (
-	"github.com/wyanarba/pdfDataExtractor/basicLogger"
+	"os"
+
+	"github.com/sirupsen/logrus"
 	"github.com/wyanarba/pdfDataExtractor/models"
 )
 
@@ -18,18 +20,36 @@ type SettingsS struct {
 
 	LoadFileInfoFunc LoadFileInfo
 
-	Logger interface {
-		Debug(args ...interface{})
-		Info(args ...interface{})
-		Warn(args ...interface{})
-		Error(args ...interface{})
-		Panic(args ...interface{})
-	}
+	Logger *logrus.Logger
 }
 
 var (
-	Settings = SettingsS{
-
-		Logger: basicLogger.BasicLogger{},
-	}
+	s = SettingsS{}
 )
+
+func SetExtractorPreferences(se SettingsS) {
+	s = se
+
+	if s.Logger == nil {
+		initLogger()
+	}
+}
+
+func initLogger() {
+	logger := logrus.New()
+
+	logger.SetOutput(os.Stdout)
+	logger.SetFormatter(&logrus.TextFormatter{
+		TimestampFormat:  "2006-01-02 15:04:05",
+		FullTimestamp:    true,
+		DisableTimestamp: false,
+
+		ForceColors: true,
+
+		ForceQuote:       true,
+		QuoteEmptyFields: true,
+	})
+	logger.SetLevel(logrus.DebugLevel)
+
+	s.Logger = logger
+}

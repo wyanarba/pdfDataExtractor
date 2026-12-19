@@ -226,7 +226,7 @@ func GetCellsFromImage(pageInfo *PageData, savePath string) {
 					min, max := chunkSequence(tempBuffer)
 
 					if len(min) > 1 {
-						Settings.Logger.Error("Мега ошибка", i, j, len(min))
+						s.Logger.Error("Мега ошибка", i, j, len(min))
 					}
 
 					if len(min) == 1 {

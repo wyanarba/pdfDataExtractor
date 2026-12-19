@@ -1,7 +1,6 @@
 package pdfDataExtractor
 
 import (
-	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -143,7 +142,7 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 				{
 					d, err := time.Parse("02.01.2006", pageInfo.DateShort)
 					if err != nil {
-						Settings.Logger.Error("Ошибка парсинга:", err)
+						s.Logger.Error("Ошибка парсинга:", err)
 						return
 					}
 
@@ -155,7 +154,7 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 						)
 
 						if textWDay == -1 {
-							Settings.Logger.Error("Не удалось получить номер дня из текстовой записи")
+							s.Logger.Error("Не удалось получить номер дня из текстовой записи")
 						} else if textWDay != internalWDay {
 							// Не соответствие даты и записи
 
@@ -163,10 +162,10 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 							offset := getOptimalDateOffset(internalWDay, textWDay)
 							d = d.AddDate(0, 0, offset)
 
-							Settings.Logger.Warn(fmt.Sprintf(
+							s.Logger.Warnf(
 								"Дата была изменена с %d на %d для соответствия дню недели %s",
 								oldDate.Day(), d.Day(), wDays[textWDay],
-							))
+							)
 						}
 					}
 
@@ -218,6 +217,4 @@ func ExtractText(pageInfo *PageData, pdfFilePath string, pdfPage int, tempImgPat
 		// Кодируем изображение в PNG
 		fileutils.SaveImg(img, tempImgPath)
 	}
-
-	fmt.Printf("'%s'\n\n", pageInfo.OtherText)
 }

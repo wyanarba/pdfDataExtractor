@@ -1,9 +1,5 @@
 package pdfDataExtractor
 
-import (
-	"fmt"
-)
-
 func resolveDates(fileData *FileData) {
 	var weeks [][7][]*PageData
 
@@ -30,10 +26,10 @@ func resolveDates(fileData *FileData) {
 
 			if len(week[newDayIdx]) != 0 {
 				if newDayIdx != oldDayIdx {
-					Settings.Logger.Warn(fmt.Sprintf(
+					s.Logger.Warnf(
 						"Перемещение дня недели с %d на %d",
 						oldDayIdx, newDayIdx,
-					))
+					)
 
 					offset := getOptimalDateOffset(oldDayIdx, newDayIdx)
 					el.date = el.date.AddDate(0, 0, offset)
